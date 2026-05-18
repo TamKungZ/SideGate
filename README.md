@@ -1,55 +1,142 @@
 # SideGate
 
-SideGate is a plugin for Minecraft Servers (Spigot/Paper) designed to facilitate a hybrid login environment. It allows server administrators to operate in Online-Mode (Premium) for enhanced security and skin support, while simultaneously granting access to specific Offline-Mode (Cracked) players through a controlled whitelist.
+SideGate is a plugin for Minecraft servers (Spigot/Paper) designed for hybrid login environments. It allows server administrators to keep `online-mode=true` for premium authentication while still allowing controlled guest access for selected offline-mode users.
 
 ## Concept
-Operate a secure, premium server while maintaining a designated entry point for authorized guest players.
+
+Operate a secure premium server while maintaining a designated entry path for authorized guest players.
 
 ## Features
-- **Hybrid Login System:** Supports the concurrent connection of legitimate Premium players (standard authentication) and Offline players (bypass authentication) within the same server instance.
-- **Selective Bypass:** Administrators can whitelist specific usernames, allowing only those designated individuals to bypass Mojang's license verification.
-- **Allow All Mode:** A configuration option to permit all connections to bypass verification, effectively simulating Offline Mode behavior while keeping the server properties set to Online Mode.
-- **Guest Restrictions:** Configurable options to enforce specific GameModes and display custom welcome messages for players entering via the bypass method.
-- **Fully Configurable:** All settings, including messages, operational modes, and whitelists, are managed via `config.yml`.
+
+- **Hybrid Login Flow:** Premium players are passed to normal server authentication; guest candidates are handled by SideGate's login injection path.
+- **Manual Premium Override:** `premium-usernames` always bypass guest flow and stay in premium path.
+- **Guest Admission Modes:** `allow-all-guests` or `allowed-guests` controls who can enter as guest.
+- **Optional Mojang API Check:** `auto-detect-premium` uses Mojang profile lookup with internal cache.
+- **Guest Join Handling:** Guest users are tagged (`SideGate_Guest`), receive configurable join title/subtitle/messages, and are assigned configured gamemode.
+- **Guest Chat Prefix:** Only players with `SideGate_Guest` tag receive the configured chat prefix.
+- **Runtime Reload Command:** `/sidegate reload` reloads config and rebinds runtime listeners.
+- **Public Integration API:** Other plugins can query SideGate state via Bukkit Services (`SideGateApi`).
 
 ## Installation
-1. Download the latest `.jar` file from the Releases section.
-2. Place the file into the `plugins` directory of your server.
-3. Requirement: Ensure that ProtocolLib is installed on the server.
-4. Configure `server.properties` to `online-mode=true`.
-5. Start or restart the server to generate the configuration files.
+
+1. Download the latest SideGate `.jar` from Releases.
+2. Place it in your server's `plugins` directory.
+3. Ensure ProtocolLib is installed.
+4. Set `online-mode=true` in `server.properties`.
+5. Start or restart the server to generate config files.
 
 ## Configuration
-Edit the file located at `plugins/SideGate/config.yml`:
+
+Edit `plugins/SideGate/config.yml`:
+
 ```yaml
 # SideGate Configuration
 
-enable-guest-mode: true  # Enable or disable the SideGate system.
-allow-all-guests: false  # If set to true: Everyone (both Premium and Cracked) will bypass authentication.
-                            # If set to false: Only usernames listed in 'allowed-guests' will bypass authentication.
+# Master switch for guest mode
+enable-guest-mode: true
+
+# Auto-detect premium by Mojang API
+auto-detect-premium: true
+
+# If true: all non-premium users can enter as guests
+# If false: only allowed-guests list can enter
+allow-all-guests: false
+
+# Always treat as premium
+premium-usernames:
+  - "TamKungZ"
+
+# Used only when allow-all-guests is false
 allowed-guests:
   - "PlayerName1"
   - "PlayerName2"
+
 guest-settings:
   default-gamemode: "SURVIVAL"
   chat-prefix: "&7[Guest] &r"
+
+messages:
+  join-title: "&cACCESS RESTRICTED"
+  join-subtitle: "&7Guest Mode"
+  join-message:
+    - "&c=================================="
+    - "&6 Welcome to SideGate Protocol"
+    - "&7 Account Status: &cGuest (Non-License)"
+    - "&7 You have restricted gameplay access."
+    - "&c=================================="
 ```
 
 ## Technical Details
-SideGate operates by intercepting the Minecraft login protocol via ProtocolLib:
-- Upon a client connection attempt, the plugin inspects the username.
-- If the username is found in the whitelist (or if "Allow All" is enabled), it injects a signal to the server indicating that authentication is complete (`Force State`) and cancels the standard Encryption Request packet.
-- The authorized guest enters with an Offline UUID (v3).
-- Premium players who are not whitelisted proceed through standard Mojang authentication, receiving an Online UUID (v4) and retaining their skins.
+
+SideGate works by intercepting login packets via ProtocolLib and applying controlled login-state injection for authorized guest sessions.
+
+- Premium users continue through normal Mojang authentication flow.
+- Guest users are mapped to offline UUID behavior and marked for guest restrictions.
+- Config and runtime behavior can be reloaded through `/sidegate reload`.
+
+### Public API
+
+SideGate exposes `me.tamkungz.sidegate.api.SideGateApi` through Bukkit `ServicesManager`.
+
+Provided API methods include:
+
+- `isGuestModeEnabled()`
+- `isAutoDetectPremiumEnabled()`
+- `isAllowAllGuestsEnabled()`
+- `isConfiguredPremium(String username)`
+- `isKnownPremiumCached(String username)`
+- `checkPremium(String username)`
+- `isGuest(Player player)`
+
+## Bug Reports and Feedback
+
+Please submit issues and reproduction details on GitHub:
+
+- https://github.com/TamKungZ/SideGate/issues
+
+When reporting a problem, include at minimum:
+
+- Server software and exact version (Spigot/Paper/Purpur)
+- Java version
+- ProtocolLib version
+- SideGate version
+- Full startup/login logs related to the issue
 
 ## Requirements
-- Java: Version 17 or higher.
-- Server Software: Spigot, Paper, or Purpur (Compatible with Minecraft 1.20.x).
-- Dependency: ProtocolLib 5.0 or higher.
+
+- Java: 17 or higher
+- Server software: Spigot/Paper/Purpur (Bukkit-compatible)
+- Dependency: ProtocolLib 5.x+
 
 ## Disclaimer
-Permitting offline-mode connections carries inherent security risks, such as username impersonation. It is strongly recommended to utilize this plugin in conjunction with an authentication plugin (e.g., AuthMe) to require guests to register and log in with a password. Players connecting via SideGate bypass will not display their official skins, as they do not authenticate with Mojang's session servers.
+
+Allowing guest/offline access has security risks, including username impersonation. For production servers, pair SideGate with an authentication plugin and strict permission setup.
+
+## Project Status
+
+This project is **closed source**.
+
+Public reference snapshot:
+
+- `sidegate-1.0.0-rc.1`
+- https://github.com/TamKungZ/SideGate
+
+The public snapshot is provided for viewing, compatibility reference, and issue reporting.
 
 ## License
-This project is licensed under CC BY-NC-ND 4.0. You may view and share this repository with attribution, but you may NOT modify or use it for commercial purposes.
-[Creative Commons License](http://creativecommons.org/licenses/by-nc-nd/4.0/)
+
+Allowed:
+
+- Normal usage of SideGate on your server.
+- Building separate addon plugins that integrate via the public SideGate API.
+
+Restricted without explicit permission:
+
+- Modifying, redistributing, relicensing, or selling SideGate.
+- Repackaging SideGate source or binaries.
+
+Commercial use / monetization requires prior permission by email:
+
+- kittiwut.pimpromma@gmail.com
+
+See `LICENSE` for full legal terms.
