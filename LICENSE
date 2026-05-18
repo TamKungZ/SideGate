@@ -1,26 +1,37 @@
-Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International
-(CC BY-NC-ND 4.0)
+SideGate Closed Source License
 
-Copyright (c) 2025 TamKungZ_
-Contact: kittiwut.pimpromma@gmail.com
+Copyright (c) 2025-2026 TamKungZ_
 
-This work is licensed under the Creative Commons Attribution-NonCommercial-
-NoDerivatives 4.0 International License.
+All rights reserved.
 
-You are free to:
-- Share — copy and redistribute the material in any medium or format
+This project is closed source.
 
-Under the following terms:
-- Attribution — You must give appropriate credit to TamKungZ_, provide a link
-  to the license, and indicate if changes were made. You may do so in any
-  reasonable manner, but not in any way that suggests the licensor endorses
-  you or your use.
-- NonCommercial — You may not use the material for commercial purposes.
-- NoDerivatives — If you remix, transform, or build upon the material,
-  you may not distribute the modified material.
+Permitted without prior approval:
+1) Normal usage of the compiled SideGate plugin on Minecraft servers.
+2) Development and distribution of separate addon plugins that integrate
+   with SideGate through its public API.
 
-No additional restrictions — You may not apply legal terms or technological
-measures that legally restrict others from doing anything the license permits.
+Not permitted without explicit prior written permission:
+- Copying, modifying, decompiling, reverse engineering, redistributing,
+  relicensing, or selling SideGate itself (in whole or in part).
+- Repackaging SideGate binaries or source under another project.
+- Any use outside normal server operation and external addon integration.
 
-Full license text:
-https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode
+Public reference snapshot:
+- sidegate-1.0.0-rc.1
+- https://github.com/TamKungZ/SideGate
+
+The public snapshot is provided for viewing, compatibility reference,
+and issue reporting only.
+
+Issue reporting:
+https://github.com/TamKungZ/SideGate/issues
+
+Commercial use / monetization:
+- If you intend to generate revenue using SideGate (directly or indirectly),
+  you must request permission by email first.
+- Contact: kittiwut.pimpromma@gmail.com
+
+To request any additional rights (commercial use, redistribution,
+modification rights, or other exceptions), contact the project owner:
+- kittiwut.pimpromma@gmail.com
